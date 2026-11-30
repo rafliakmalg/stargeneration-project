@@ -1,0 +1,13 @@
+node_modules
+.next
+.git
+.gitignore
+.env*
+!.env.example
+supabase/.branches
+supabase/.temp
+Dockerfile
+docker-compose.yml
+.dockerignore
+*.md
+npm-debug.log*

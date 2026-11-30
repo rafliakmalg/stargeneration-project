@@ -1,0 +1,15 @@
+# Next.js app only. Supabase (Postgres, Auth, Studio, ...) runs as its own
+# Docker stack via `npx supabase start` and is reached on the host's ports.
+services:
+  app:
+    build:
+      context: .
+      args:
+        # Used by the browser, so it must be a URL the browser can reach.
+        NEXT_PUBLIC_SUPABASE_URL: ${NEXT_PUBLIC_SUPABASE_URL:-http://127.0.0.1:54321}
+        NEXT_PUBLIC_SUPABASE_ANON_KEY: ${NEXT_PUBLIC_SUPABASE_ANON_KEY:-}
+    ports:
+      - "3000:3000"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    restart: unless-stopped
