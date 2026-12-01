@@ -282,3 +282,45 @@ export function isScheduleMissed(now: Date, startsAt: string): boolean {
 export function isUserRole(value: unknown): value is UserRole {
   return value === "admin" || value === "student" || value === "tutor";
 }
+
+// Proyeksi peserta sebuah les: sisa jam tiap siswa dikurangi les-les terjadwal sebelumnya
+// (urut waktu, hanya bila jamnya cukup), lalu dibandingkan dengan durasi les ini.
+// Aturannya sama dengan pemotongan saat les selesai; hanya perkiraan, database tetap yang memutuskan.
+export function calculateLessonProjection({
+  durationHours,
+  lessons,
+  startsAt,
+  students,
+}: {
+  durationHours: number;
+  lessons: {
+    durationHours: number;
+    startsAt: string;
+  }[];
+  startsAt: string;
+  students: {
+    name: string;
+    remainingHours: number;
+  }[];
+}): {
+  isParticipant: boolean;
+  name: string;
+  remainingHours: number;
+}[] {
+  const earlierLessons = lessons
+    .filter((lesson) => lesson.startsAt < startsAt)
+    .toSorted((first, second) => first.startsAt.localeCompare(second.startsAt));
+  return students.map((student) => {
+    let remainingHours = student.remainingHours;
+    for (const lesson of earlierLessons) {
+      if (remainingHours >= lesson.durationHours) {
+        remainingHours -= lesson.durationHours;
+      }
+    }
+    return {
+      isParticipant: remainingHours >= durationHours,
+      name: student.name,
+      remainingHours,
+    };
+  });
+}

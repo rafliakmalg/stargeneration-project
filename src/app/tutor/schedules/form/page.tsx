@@ -67,12 +67,55 @@ async function TutorLessonForm({ searchParams }: Pick<PageProps<"/tutor/schedule
   }
 
   // Hanya kelas yang ia pegang sendiri (bukan kelas tempat ia tutor pengganti).
-  const { data: courses } = await supabase
-    .from("get_courses_for_tutor")
-    .select("id, name")
-    .eq("tutor_id", userId)
-    .eq("is_active", true)
-    .order("name");
+  const [coursesResult, hoursResult, schedulesResult] = await Promise.all([
+    supabase
+      .from("get_courses_for_tutor")
+      .select("id, name")
+      .eq("tutor_id", userId)
+      .eq("is_active", true)
+      .order("name"),
+    // RLS view: hanya siswa di kelas yang ia ajar.
+    supabase
+      .from("get_student_course_hours")
+      .select("course_id, remaining_hours, student_name")
+      .eq("status", "active"),
+    supabase
+      .from("schedules")
+      .select("id, course_id, duration_hours, starts_at")
+      .in("status", ["scheduled", "ongoing"])
+      .gt("starts_at", new Date().toISOString()),
+  ]);
+  const courses = coursesResult.data;
+
+  // Bahan proyeksi peserta per kelas; les yang sedang diubah tidak ikut dihitung.
+  const projection: Record<string, {
+    lessons: {
+      durationHours: number;
+      startsAt: string;
+    }[];
+    students: {
+      name: string;
+      remainingHours: number;
+    }[];
+  }> = {};
+  const projectionEntry = (courseId: string) => (projection[courseId] ??= {
+    lessons: [],
+    students: [],
+  });
+  for (const row of hoursResult.data ?? []) {
+    projectionEntry(row.course_id).students.push({
+      name: row.student_name,
+      remainingHours: row.remaining_hours ?? 0,
+    });
+  }
+  for (const schedule of schedulesResult.data ?? []) {
+    if (schedule.id !== scheduleId) {
+      projectionEntry(schedule.course_id).lessons.push({
+        durationHours: schedule.duration_hours ?? 0,
+        startsAt: new Date(schedule.starts_at).toISOString(),
+      });
+    }
+  }
 
   let initialValues: LessonFormValues = {
     courseId: "",
@@ -159,6 +202,7 @@ async function TutorLessonForm({ searchParams }: Pick<PageProps<"/tutor/schedule
         isEdit={Boolean(scheduleId)}
         minDate={formatDateInputWIB(new Date())}
         onSubmit={scheduleId ? updateSchedule : createSchedule}
+        projection={projection}
       />
     </>
   );

@@ -49,6 +49,48 @@ function readLessonTimes(date: string, startTime: string, duration: string) {
   };
 }
 
+// Data mentah → bahan proyeksi peserta per kelas (dihitung di form saat waktu les dipilih).
+function buildLessonProjection(
+  hours: {
+    course_id: string;
+    remaining_hours: number | null;
+    student_name: string;
+  }[],
+  schedules: {
+    course_id: string;
+    duration_hours: number | null;
+    starts_at: string;
+  }[],
+) {
+  const projection: Record<string, {
+    lessons: {
+      durationHours: number;
+      startsAt: string;
+    }[];
+    students: {
+      name: string;
+      remainingHours: number;
+    }[];
+  }> = {};
+  const entry = (courseId: string) => (projection[courseId] ??= {
+    lessons: [],
+    students: [],
+  });
+  for (const row of hours) {
+    entry(row.course_id).students.push({
+      name: row.student_name,
+      remainingHours: row.remaining_hours ?? 0,
+    });
+  }
+  for (const schedule of schedules) {
+    entry(schedule.course_id).lessons.push({
+      durationHours: schedule.duration_hours ?? 0,
+      startsAt: new Date(schedule.starts_at).toISOString(),
+    });
+  }
+  return projection;
+}
+
 export default function AdminScheduleFormPage({ searchParams }: PageProps<"/admin/schedules/form">) {
   return (
     <FormTemplate>
@@ -113,11 +155,24 @@ async function AdminScheduleCreateForm({
   }[];
 }) {
   const supabase = await createClient();
-  const { data: courses } = await supabase
-    .from("courses")
-    .select("id, name")
-    .eq("is_active", true)
-    .order("name");
+  const [coursesResult, hoursResult, schedulesResult] = await Promise.all([
+    supabase
+      .from("courses")
+      .select("id, name")
+      .eq("is_active", true)
+      .order("name"),
+    supabase
+      .from("get_student_course_hours")
+      .select("course_id, remaining_hours, student_name")
+      .eq("status", "active"),
+    supabase
+      .from("schedules")
+      .select("course_id, duration_hours, starts_at")
+      .in("status", ["scheduled", "ongoing"])
+      .gt("starts_at", new Date().toISOString()),
+  ]);
+  const courses = coursesResult.data;
+  const projection = buildLessonProjection(hoursResult.data ?? [], schedulesResult.data ?? []);
 
   async function createSchedule(_state: LessonFormState, formData: FormData): Promise<LessonFormState> {
     "use server";
@@ -161,6 +216,7 @@ async function AdminScheduleCreateForm({
       isEdit={false}
       minDate={formatDateInputWIB(new Date())}
       onSubmit={createSchedule}
+      projection={projection}
       tutors={tutors}
     />
   );
