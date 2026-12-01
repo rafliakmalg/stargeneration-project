@@ -8,6 +8,7 @@ import { CardAtom } from "@/components/atoms/CardAtom";
 import { InputAtom } from "@/components/atoms/InputAtom";
 import { RadioCardAtom } from "@/components/atoms/RadioCardAtom";
 import { SelectAtom } from "@/components/atoms/SelectAtom";
+import { TextareaAtom } from "@/components/atoms/TextareaAtom";
 import { FormFieldMolecule } from "@/components/molecules/FormFieldMolecule";
 import { formatDate, formatEndTime } from "@/lib/utils";
 
@@ -15,7 +16,9 @@ export type LessonFormValues = {
   courseId: string;
   date: string;
   duration: string;
+  note: string;
   startTime: string;
+  tutorId: string;
 };
 
 export type LessonFormState = {
@@ -34,6 +37,11 @@ type LessonFormOrganismProps = {
   isEdit: boolean;
   minDate: string;
   onSubmit: (state: LessonFormState, formData: FormData) => Promise<LessonFormState>;
+  // Hanya admin: memilih tutor les (kosong = tutor kelas) dan menulis catatan.
+  tutors?: {
+    id: string;
+    name: string;
+  }[];
 };
 
 const durations = [
@@ -51,6 +59,7 @@ export function LessonFormOrganism({
   isEdit,
   minDate,
   onSubmit,
+  tutors,
 }: LessonFormOrganismProps) {
   // `attempt` sebagai key agar form dipasang ulang dengan nilai yang baru dikirim setelah gagal.
   const [state, formAction, pending] = useActionState(
@@ -147,8 +156,45 @@ export function LessonFormOrganism({
               {endTime ? `Selesai pukul ${endTime} WIB.` : "Pilih jam mulai dan durasi untuk melihat jam selesai."}
             </p>
           </fieldset>
+          {tutors && (
+            <>
+              <FormFieldMolecule
+                hint="Kosongkan untuk memakai tutor kelas. Pilih tutor lain bila tutor kelas berhalangan."
+                htmlFor="tutorId"
+                label="Tutor les"
+              >
+                <SelectAtom
+                  defaultValue={values.tutorId}
+                  id="tutorId"
+                  name="tutorId"
+                  options={[
+                    {
+                      label: "Tutor kelas",
+                      value: "",
+                    },
+                    ...tutors.map((tutor) => ({
+                      label: tutor.name,
+                      value: tutor.id,
+                    })),
+                  ]}
+                />
+              </FormFieldMolecule>
+              <FormFieldMolecule
+                hint="Opsional, tercatat di log perubahan."
+                htmlFor="note"
+                label="Catatan"
+              >
+                <TextareaAtom
+                  defaultValue={values.note}
+                  id="note"
+                  name="note"
+                  rows={2}
+                />
+              </FormFieldMolecule>
+            </>
+          )}
           <p className="text-xs text-cloud-dark">
-            Tanggal paling cepat {formatDate(minDate)}. Les tidak boleh bentrok dengan les Anda yang lain maupun les siswa di kelas lain.
+            Tanggal paling cepat {formatDate(minDate)}. Les tidak boleh bentrok dengan les lain milik tutornya maupun les siswa di kelas lain.
           </p>
         </div>
       </CardAtom>

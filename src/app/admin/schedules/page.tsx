@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { ButtonLinkAtom } from "@/components/atoms/ButtonLinkAtom";
 import { LoadingAtom } from "@/components/atoms/LoadingAtom";
 import { PageHeaderMolecule } from "@/components/molecules/PageHeaderMolecule";
 import { TabsMolecule } from "@/components/molecules/TabsMolecule";
@@ -33,6 +34,7 @@ export default function AdminSchedulesPage({ searchParams }: PageProps<"/admin/s
   return (
     <>
       <PageHeaderMolecule
+        actions={<ButtonLinkAtom href="/admin/schedules/form">Buat les</ButtonLinkAtom>}
         description="Semua les di semua kelas (WIB). Les Terlewat = tidak dimulai sampai 30 menit setelah jam mulai."
         title="Jadwal"
       />
@@ -106,6 +108,7 @@ async function AdminSchedulesContent({ searchParams }: Pick<PageProps<"/admin/sc
       <LessonListOrganism
         emptyMessage={activeTab.emptyMessage}
         lessons={lessons}
+        processPath="/admin/schedules/form"
       />
     </>
   );

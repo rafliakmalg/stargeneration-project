@@ -38,7 +38,9 @@ function readLessonFormValues(formData: FormData, courseId: string): LessonFormV
     courseId: read("courseId") || courseId,
     date: read("date"),
     duration: read("duration"),
+    note: "",
     startTime: read("startTime"),
+    tutorId: "",
   };
 }
 
@@ -76,7 +78,9 @@ async function TutorLessonForm({ searchParams }: Pick<PageProps<"/tutor/schedule
     courseId: "",
     date: "",
     duration: "",
+    note: "",
     startTime: "",
+    tutorId: "",
   };
   if (scheduleId) {
     const {
@@ -95,7 +99,9 @@ async function TutorLessonForm({ searchParams }: Pick<PageProps<"/tutor/schedule
       courseId: schedule.course_id,
       date: formatDateInputWIB(new Date(schedule.starts_at)),
       duration: schedule.duration_hours === null ? "" : String(schedule.duration_hours),
+      note: "",
       startTime: formatTimeInputWIB(schedule.starts_at),
+      tutorId: "",
     };
   }
 

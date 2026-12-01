@@ -30,6 +30,8 @@ type LessonListOrganismProps = {
   lessons: LessonItem[];
   onFinish?: (scheduleId: string) => Promise<string | null>;
   onStart?: (scheduleId: string) => Promise<string | null>;
+  // Halaman proses per les (admin), mis. "/admin/schedules/form".
+  processPath?: string;
 };
 
 const statusTones = {
@@ -45,6 +47,7 @@ export function LessonListOrganism({
   lessons,
   onFinish,
   onStart,
+  processPath,
 }: LessonListOrganismProps) {
   if (lessons.length === 0) {
     return (
@@ -131,6 +134,14 @@ export function LessonListOrganism({
                     variant="link"
                   >
                     Batalkan
+                  </ButtonLinkAtom>
+                )}
+                {processPath && (
+                  <ButtonLinkAtom
+                    href={`${processPath}?id=${lesson.id}`}
+                    variant="secondary"
+                  >
+                    Proses
                   </ButtonLinkAtom>
                 )}
               </div>
