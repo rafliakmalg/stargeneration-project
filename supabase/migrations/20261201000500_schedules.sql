@@ -488,7 +488,7 @@ create trigger create_log
 after insert or update or delete on public.student_schedules
 for each row execute function private.create_log();
 
--- Siswa membaca lewat schedules_for_student (tanpa tarif tutor)
+-- Siswa membaca lewat get_schedules_for_student (tanpa tarif tutor)
 create policy get_schedules on public.schedules
 for select to authenticated
 using (
@@ -497,7 +497,7 @@ using (
   or private.is_course_tutor(course_id)
 );
 
--- Tutor membaca lewat schedule_participants (tanpa tarif siswa)
+-- Tutor membaca lewat get_schedule_participants (tanpa tarif siswa)
 create policy get_student_schedules on public.student_schedules
 for select to authenticated
 using (
@@ -508,7 +508,7 @@ using (
 -- View berjalan sebagai pemiliknya (melewati RLS), jadi filter auth.uid() ditulis sendiri
 
 -- Termasuk kelas tempat ia menjadi tutor pengganti
-create view public.courses_for_tutor as
+create view public.get_courses_for_tutor as
 select
   courses.id,
   courses.created_at,
@@ -530,7 +530,7 @@ where courses.tutor_id = auth.uid()
       and schedules.tutor_id = auth.uid()
   );
 
-create view public.schedules_for_student as
+create view public.get_schedules_for_student as
 select
   schedules.id,
   schedules.created_at,
@@ -549,7 +549,7 @@ from public.schedules
 where private.has_role(array['student'])
   and private.is_paid_student(schedules.course_id);
 
-create view public.schedule_participants as
+create view public.get_schedule_participants as
 select
   student_schedules.schedule_id,
   student_schedules.student_id,
@@ -592,13 +592,13 @@ where private.has_role(array['admin'])
   or private.is_course_tutor(student_courses.course_id);
 
 revoke all
-on public.courses_for_tutor, public.schedules_for_student, public.schedule_participants, public.get_student_course_hours
+on public.get_courses_for_tutor, public.get_schedules_for_student, public.get_schedule_participants, public.get_student_course_hours
 from anon;
 revoke insert, update, delete, truncate
-on public.courses_for_tutor, public.schedules_for_student, public.schedule_participants, public.get_student_course_hours
+on public.get_courses_for_tutor, public.get_schedules_for_student, public.get_schedule_participants, public.get_student_course_hours
 from authenticated;
 grant select
-on public.courses_for_tutor, public.schedules_for_student, public.schedule_participants, public.get_student_course_hours
+on public.get_courses_for_tutor, public.get_schedules_for_student, public.get_schedule_participants, public.get_student_course_hours
 to authenticated;
 
 -- ---------------------------------------------------------------------------

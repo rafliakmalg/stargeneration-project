@@ -130,7 +130,7 @@ using (
 
 -- Katalog untuk siswa, tanpa tarif tutor
 -- View berjalan sebagai pemiliknya (melewati RLS), jadi filter auth.uid() ditulis sendiri
-create view public.courses_for_student as
+create view public.get_courses_for_student as
 select
   courses.id,
   courses.created_at,
@@ -161,9 +161,9 @@ where private.has_role(array['student'])
     )
   );
 
-revoke all on public.courses_for_student from anon;
-revoke insert, update, delete, truncate on public.courses_for_student from authenticated;
-grant select on public.courses_for_student to authenticated;
+revoke all on public.get_courses_for_student from anon;
+revoke insert, update, delete, truncate on public.get_courses_for_student from authenticated;
+grant select on public.get_courses_for_student to authenticated;
 
 -- ---------------------------------------------------------------------------
 -- Aksi
