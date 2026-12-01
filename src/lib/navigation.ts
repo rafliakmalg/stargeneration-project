@@ -19,8 +19,16 @@ export const navigationByRole: Record<UserRole, NavigationItem[]> = {
       label: "Kelas",
     },
     {
+      href: "/admin/student-courses",
+      label: "Siswa",
+    },
+    {
       href: "/admin/student-payments",
       label: "Invoice",
+    },
+    {
+      href: "/admin/schedules",
+      label: "Jadwal",
     },
     {
       href: "/admin/logbooks",
