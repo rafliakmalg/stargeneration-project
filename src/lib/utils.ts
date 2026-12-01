@@ -111,6 +111,28 @@ export function formatScheduleStatus(status: Database["public"]["Enums"]["enum_s
   return scheduleStatusLabels[status];
 }
 
+const logbookStatusLabels: Record<Database["public"]["Enums"]["enum_logbook_status"], string> = {
+  approved: "Approved",
+  draft: "Draft",
+  revision: "Perlu revisi",
+  submitted: "Menunggu review",
+};
+
+export function formatLogbookStatus(status: Database["public"]["Enums"]["enum_logbook_status"]): string {
+  return logbookStatusLabels[status];
+}
+
+const monthFormatter = new Intl.DateTimeFormat("id-ID", {
+  month: "long",
+  timeZone: "Asia/Jakarta",
+  year: "numeric",
+});
+
+// Kolom logbooks.month selalu tanggal 1, mis. "2026-11-01" → "November 2026".
+export function formatMonth(month: string): string {
+  return monthFormatter.format(new Date(`${month}T00:00:00+07:00`));
+}
+
 const cancellationReasonLabels: Record<Database["public"]["Enums"]["enum_cancellation_reason"], string> = {
   class_agreement: "Permintaan atau kesepakatan kelas",
   force_majeure: "Force majeure (cuaca, bencana, listrik)",

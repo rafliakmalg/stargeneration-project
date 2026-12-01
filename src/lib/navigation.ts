@@ -22,6 +22,10 @@ export const navigationByRole: Record<UserRole, NavigationItem[]> = {
       href: "/admin/student-payments",
       label: "Invoice",
     },
+    {
+      href: "/admin/logbooks",
+      label: "Logbook",
+    },
   ],
   student: [
     {
@@ -37,6 +41,10 @@ export const navigationByRole: Record<UserRole, NavigationItem[]> = {
       label: "Jadwal",
     },
     {
+      href: "/student/logbooks",
+      label: "Logbook",
+    },
+    {
       href: "/student/student-payments",
       label: "Invoice",
     },
@@ -49,6 +57,10 @@ export const navigationByRole: Record<UserRole, NavigationItem[]> = {
     {
       href: "/tutor/schedules",
       label: "Les",
+    },
+    {
+      href: "/tutor/logbooks",
+      label: "Logbook",
     },
   ],
 };
