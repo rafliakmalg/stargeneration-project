@@ -1,26 +1,23 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+/* Token tema Star Generation. Komponen memakai kelas Tailwind dari sini (bg-navy, text-cloud-dark, rounded-card), bukan hex langsung. */
+@theme {
+  --color-navy: #2F3F5F;
+  --color-navy-dark: #24314A;
+  --color-gold: #F1C019;
+  --color-gold-dark: #D9AC16;
+  --color-surface: #FAFDFF;
+  --color-cloud: #E0E2E7;
+  --color-cloud-dark: #6E7585;
+  --color-success: #0AB848;
+  --color-danger: #FF2819;
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
+  --font-sans: var(--font-dm-sans), ui-sans-serif, system-ui, sans-serif;
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --radius-card: 6px;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--color-surface);
+  color: var(--color-navy);
 }
