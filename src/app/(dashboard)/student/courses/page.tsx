@@ -27,7 +27,7 @@ async function StudentClassesContent() {
   const supabase = await createClient();
   const [coursesResult, enrollmentsResult, tutorsResult] = await Promise.all([
     supabase
-      .from("courses_for_student")
+      .from("get_courses_for_student")
       .select("id, capacity, description, level, mode, name, seats_taken, student_hourly_rate, tutor_id")
       .eq("is_active", true)
       .order("name"),

@@ -39,7 +39,7 @@ async function StudentInvoicesContent() {
         ascending: false,
       }),
     supabase
-      .from("courses_for_student")
+      .from("get_courses_for_student")
       .select("id, name"),
   ]);
   if (paymentsResult.error) {

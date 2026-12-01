@@ -48,7 +48,7 @@ async function TutorLessonCancelForm({ searchParams }: Pick<PageProps<"/tutor/sc
   }
 
   const { data: course } = await supabase
-    .from("courses_for_tutor")
+    .from("get_courses_for_tutor")
     .select("name")
     .eq("id", schedule.course_id)
     .maybeSingle();

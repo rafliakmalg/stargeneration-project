@@ -90,7 +90,7 @@ async function StudentRenewalForm({ studentCourseId }: { studentCourseId: string
   }
 
   const { data: course } = await supabase
-    .from("courses_for_student")
+    .from("get_courses_for_student")
     .select("is_active, level, mode, name, student_hourly_rate, tutor_id")
     .eq("id", enrollment.course_id)
     .maybeSingle();
@@ -162,7 +162,7 @@ async function StudentPaymentProofForm({ studentPaymentId }: { studentPaymentId:
   }
 
   const { data: course } = await supabase
-    .from("courses_for_student")
+    .from("get_courses_for_student")
     .select("name")
     .eq("id", payment.student_course.course_id)
     .maybeSingle();

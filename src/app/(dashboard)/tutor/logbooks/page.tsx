@@ -35,7 +35,7 @@ async function TutorLogbooksContent() {
         ascending: false,
       }),
     supabase
-      .from("courses_for_tutor")
+      .from("get_courses_for_tutor")
       .select("id, name"),
   ]);
   if (logbooksResult.error) {

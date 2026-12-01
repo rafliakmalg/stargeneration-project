@@ -78,7 +78,7 @@ async function TutorLessonsContent({ searchParams }: Pick<PageProps<"/tutor/sche
   const [schedulesResult, coursesResult] = await Promise.all([
     schedulesQuery,
     supabase
-      .from("courses_for_tutor")
+      .from("get_courses_for_tutor")
       .select("id, name"),
   ]);
   if (schedulesResult.error) {
@@ -91,7 +91,7 @@ async function TutorLessonsContent({ searchParams }: Pick<PageProps<"/tutor/sche
   const completedIds = schedulesResult.data.filter((schedule) => schedule.status === "completed").map((schedule) => schedule.id);
   const { data: participants } = completedIds.length > 0
     ? await supabase
-      .from("schedule_participants")
+      .from("get_schedule_participants")
       .select("schedule_id, student_name")
       .in("schedule_id", completedIds)
     : {

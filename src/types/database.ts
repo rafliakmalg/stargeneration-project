@@ -128,13 +128,13 @@ isOneToOne: false
       foreignKeyName: "logbook_items_schedule_id_fkey"
       columns: ["schedule_id"]
 isOneToOne: true
-      referencedRelation: "schedules"
+      referencedRelation: "get_schedules_for_student"
       referencedColumns: ["id"]
     },{
       foreignKeyName: "logbook_items_schedule_id_fkey"
       columns: ["schedule_id"]
 isOneToOne: true
-      referencedRelation: "schedules_for_student"
+      referencedRelation: "schedules"
       referencedColumns: ["id"]
     },{
       foreignKeyName: "logbook_items_updated_by_id_fkey"
@@ -172,13 +172,13 @@ isOneToOne: false
       foreignKeyName: "logbooks_course_id_fkey"
       columns: ["course_id"]
 isOneToOne: false
-      referencedRelation: "courses_for_student"
+      referencedRelation: "get_courses_for_student"
       referencedColumns: ["id"]
     },{
       foreignKeyName: "logbooks_course_id_fkey"
       columns: ["course_id"]
 isOneToOne: false
-      referencedRelation: "courses_for_tutor"
+      referencedRelation: "get_courses_for_tutor"
       referencedColumns: ["id"]
     },{
       foreignKeyName: "logbooks_created_by_id_fkey"
@@ -268,13 +268,13 @@ isOneToOne: false
       foreignKeyName: "schedules_course_id_fkey"
       columns: ["course_id"]
 isOneToOne: false
-      referencedRelation: "courses_for_student"
+      referencedRelation: "get_courses_for_student"
       referencedColumns: ["id"]
     },{
       foreignKeyName: "schedules_course_id_fkey"
       columns: ["course_id"]
 isOneToOne: false
-      referencedRelation: "courses_for_tutor"
+      referencedRelation: "get_courses_for_tutor"
       referencedColumns: ["id"]
     },{
       foreignKeyName: "schedules_created_by_id_fkey"
@@ -318,13 +318,13 @@ isOneToOne: false
       foreignKeyName: "student_courses_course_id_fkey"
       columns: ["course_id"]
 isOneToOne: false
-      referencedRelation: "courses_for_student"
+      referencedRelation: "get_courses_for_student"
       referencedColumns: ["id"]
     },{
       foreignKeyName: "student_courses_course_id_fkey"
       columns: ["course_id"]
 isOneToOne: false
-      referencedRelation: "courses_for_tutor"
+      referencedRelation: "get_courses_for_tutor"
       referencedColumns: ["id"]
     },{
       foreignKeyName: "student_courses_created_by_id_fkey"
@@ -374,6 +374,12 @@ isOneToOne: false
       foreignKeyName: "student_payments_student_course_id_fkey"
       columns: ["student_course_id"]
 isOneToOne: false
+      referencedRelation: "get_student_course_hours"
+      referencedColumns: ["student_course_id"]
+    },{
+      foreignKeyName: "student_payments_student_course_id_fkey"
+      columns: ["student_course_id"]
+isOneToOne: false
       referencedRelation: "student_courses"
       referencedColumns: ["id"]
     },{
@@ -412,13 +418,13 @@ isOneToOne: false
       foreignKeyName: "student_schedules_schedule_id_fkey"
       columns: ["schedule_id"]
 isOneToOne: false
-      referencedRelation: "schedules"
+      referencedRelation: "get_schedules_for_student"
       referencedColumns: ["id"]
     },{
       foreignKeyName: "student_schedules_schedule_id_fkey"
       columns: ["schedule_id"]
 isOneToOne: false
-      referencedRelation: "schedules_for_student"
+      referencedRelation: "schedules"
       referencedColumns: ["id"]
     },{
       foreignKeyName: "student_schedules_student_id_fkey"
@@ -462,13 +468,13 @@ isOneToOne: false
       foreignKeyName: "tutor_earnings_schedule_id_fkey"
       columns: ["schedule_id"]
 isOneToOne: true
-      referencedRelation: "schedules"
+      referencedRelation: "get_schedules_for_student"
       referencedColumns: ["id"]
     },{
       foreignKeyName: "tutor_earnings_schedule_id_fkey"
       columns: ["schedule_id"]
 isOneToOne: true
-      referencedRelation: "schedules_for_student"
+      referencedRelation: "schedules"
       referencedColumns: ["id"]
     },{
       foreignKeyName: "tutor_earnings_tutor_id_fkey"
@@ -569,7 +575,7 @@ isOneToOne: false
                 }
           }
           Views: {
-            "courses_for_student": {
+            "get_courses_for_student": {
                   Row: {
                     "capacity": number,"created_at": string,"description": string | null,"id": string,"is_active": boolean,"level": string,"mode": Database["public"]['Enums']["enum_course_mode"],"name": string,"seats_taken": number | null,"student_hourly_rate": number,"tutor_id": string,"updated_at": string
                   }
@@ -589,7 +595,7 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
-                },"courses_for_tutor": {
+                },"get_courses_for_tutor": {
                   Row: {
                     "capacity": number,"created_at": string,"description": string | null,"id": string,"is_active": boolean,"level": string,"mode": Database["public"]['Enums']["enum_course_mode"],"name": string,"tutor_hourly_rate": number,"tutor_id": string,"updated_at": string
                   }
@@ -609,7 +615,7 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
-                },"schedule_participants": {
+                },"get_schedule_participants": {
                   Row: {
                     "hours": number | null,"schedule_id": string,"student_id": string,"student_name": string
                   }
@@ -619,13 +625,13 @@ isOneToOne: false
       foreignKeyName: "student_schedules_schedule_id_fkey"
       columns: ["schedule_id"]
 isOneToOne: false
-      referencedRelation: "schedules"
+      referencedRelation: "get_schedules_for_student"
       referencedColumns: ["id"]
     },{
       foreignKeyName: "student_schedules_schedule_id_fkey"
       columns: ["schedule_id"]
 isOneToOne: false
-      referencedRelation: "schedules_for_student"
+      referencedRelation: "schedules"
       referencedColumns: ["id"]
     },{
       foreignKeyName: "student_schedules_student_id_fkey"
@@ -635,7 +641,7 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
-                },"schedules_for_student": {
+                },"get_schedules_for_student": {
                   Row: {
                     "cancellation_reason": Database["public"]['Enums']["enum_cancellation_reason"] | null,"course_id": string,"created_at": string,"duration_hours": number | null,"ends_at": string,"finished_at": string | null,"id": string,"started_at": string | null,"starts_at": string,"status": Database["public"]['Enums']["enum_schedule_status"],"status_history": NonNullable<Json>,"tutor_id": string,"updated_at": string
                   }
@@ -657,17 +663,49 @@ isOneToOne: false
       foreignKeyName: "schedules_course_id_fkey"
       columns: ["course_id"]
 isOneToOne: false
-      referencedRelation: "courses_for_student"
+      referencedRelation: "get_courses_for_student"
       referencedColumns: ["id"]
     },{
       foreignKeyName: "schedules_course_id_fkey"
       columns: ["course_id"]
 isOneToOne: false
-      referencedRelation: "courses_for_tutor"
+      referencedRelation: "get_courses_for_tutor"
       referencedColumns: ["id"]
     },{
       foreignKeyName: "schedules_tutor_id_fkey"
       columns: ["tutor_id"]
+isOneToOne: false
+      referencedRelation: "users"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"get_student_course_hours": {
+                  Row: {
+                    "course_id": string,"purchased_hours": number | null,"remaining_hours": number | null,"status": Database["public"]['Enums']["enum_student_course_status"],"student_course_id": string,"student_id": string,"student_name": string,"used_hours": number | null
+                  }
+                  ComputedFields: never
+                  Relationships: [
+                    {
+      foreignKeyName: "student_courses_course_id_fkey"
+      columns: ["course_id"]
+isOneToOne: false
+      referencedRelation: "courses"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "student_courses_course_id_fkey"
+      columns: ["course_id"]
+isOneToOne: false
+      referencedRelation: "get_courses_for_student"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "student_courses_course_id_fkey"
+      columns: ["course_id"]
+isOneToOne: false
+      referencedRelation: "get_courses_for_tutor"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "student_courses_student_id_fkey"
+      columns: ["student_id"]
 isOneToOne: false
       referencedRelation: "users"
       referencedColumns: ["id"]

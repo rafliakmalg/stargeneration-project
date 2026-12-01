@@ -46,7 +46,7 @@ async function StudentEnrollmentForm({ searchParams }: Pick<PageProps<"/student/
   const supabase = await createClient();
   const [courseResult, enrollmentResult] = await Promise.all([
     supabase
-      .from("courses_for_student")
+      .from("get_courses_for_student")
       .select("capacity, level, mode, name, seats_taken, student_hourly_rate, tutor_id")
       .eq("id", courseId)
       .eq("is_active", true)

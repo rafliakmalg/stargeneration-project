@@ -55,7 +55,7 @@ async function TutorLogbookForm({ searchParams }: Pick<PageProps<"/tutor/logbook
   const scheduleIds = logbook.logbook_items.map((item) => item.schedule_id);
   const [courseResult, schedulesResult, tutorsResult] = await Promise.all([
     supabase
-      .from("courses_for_tutor")
+      .from("get_courses_for_tutor")
       .select("name")
       .eq("id", logbook.course_id)
       .maybeSingle(),

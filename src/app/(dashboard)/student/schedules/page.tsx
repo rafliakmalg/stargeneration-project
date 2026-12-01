@@ -40,7 +40,7 @@ async function StudentSchedulesContent({ searchParams }: Pick<PageProps<"/studen
   // View hanya berisi les dari kelas yang sudah dibayar siswa ini.
   const [schedulesResult, coursesResult, tutorsResult, participationResult] = await Promise.all([
     supabase
-      .from("schedules_for_student")
+      .from("get_schedules_for_student")
       .select("id, cancellation_reason, course_id, duration_hours, ends_at, starts_at, status, status_history, tutor_id")
       .in("status", isHistory ? ["completed", "cancelled"] : ["scheduled", "ongoing"])
       .order("starts_at", {
@@ -48,14 +48,14 @@ async function StudentSchedulesContent({ searchParams }: Pick<PageProps<"/studen
       })
       .limit(100),
     supabase
-      .from("courses_for_student")
+      .from("get_courses_for_student")
       .select("id, name"),
     supabase
       .from("users")
       .select("id, name")
       .eq("role", "tutor"),
     supabase
-      .from("schedule_participants")
+      .from("get_schedule_participants")
       .select("schedule_id, hours")
       .eq("student_id", userId),
   ]);

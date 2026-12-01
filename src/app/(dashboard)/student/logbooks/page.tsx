@@ -37,10 +37,10 @@ async function StudentLogbooksContent() {
         ascending: false,
       }),
     supabase
-      .from("courses_for_student")
+      .from("get_courses_for_student")
       .select("id, name"),
     supabase
-      .from("schedules_for_student")
+      .from("get_schedules_for_student")
       .select("id, starts_at")
       .eq("status", "completed"),
   ]);

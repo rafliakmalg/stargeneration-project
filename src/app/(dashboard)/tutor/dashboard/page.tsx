@@ -78,7 +78,7 @@ async function TutorUpcomingLessons() {
       .order("starts_at")
       .limit(5),
     supabase
-      .from("courses_for_tutor")
+      .from("get_courses_for_tutor")
       .select("id, name"),
   ]);
   if (schedulesResult.error) {

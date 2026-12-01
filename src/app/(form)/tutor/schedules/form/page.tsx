@@ -63,7 +63,7 @@ async function TutorLessonForm({ searchParams }: Pick<PageProps<"/tutor/schedule
 
   // Hanya kelas yang ia pegang sendiri (bukan kelas tempat ia tutor pengganti).
   const { data: courses } = await supabase
-    .from("courses_for_tutor")
+    .from("get_courses_for_tutor")
     .select("id, name")
     .eq("tutor_id", userId)
     .eq("is_active", true)
