@@ -2,6 +2,12 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   cacheComponents: true,
+  experimental: {
+    serverActions: {
+      // Bukti bayar maks 5 MB, ditambah ruang untuk overhead multipart.
+      bodySizeLimit: "6mb",
+    },
+  },
   output: "standalone",
   partialPrefetching: true,
   turbopack: {
