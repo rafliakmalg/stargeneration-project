@@ -101,6 +101,7 @@ async function TutorLessonsContent({ searchParams }: Pick<PageProps<"/tutor/sche
   const courseNames = new Map(coursesResult.data.map((course) => [course.id, course.name]));
   const now = new Date();
   const lessons = schedulesResult.data.map((schedule) => formatLessonItem({
+    canManage: true,
     courseName: courseNames.get(schedule.course_id) ?? "-",
     now,
     participantNames: (participants ?? [])

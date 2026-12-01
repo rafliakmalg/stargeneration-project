@@ -34,7 +34,7 @@ async function StudentClassesContent() {
     // RLS hanya mengembalikan pendaftaran & invoice milik siswa yang login.
     supabase
       .from("student_courses")
-      .select("course_id, student_payments(status)")
+      .select("id, course_id, student_payments(status)")
       .eq("status", "active"),
     supabase
       .from("users")
@@ -54,12 +54,16 @@ async function StudentClassesContent() {
   const tutorNames = new Map(tutorsResult.data.map((tutor) => [tutor.id, tutor.name]));
   const enrollments = new Map(enrollmentsResult.data.map((enrollment) => [
     enrollment.course_id,
-    enrollment.student_payments.map((payment) => payment.status),
+    {
+      id: enrollment.id,
+      paymentStatuses: enrollment.student_payments.map((payment) => payment.status),
+    },
   ]));
 
   const courses = coursesResult.data.map((course): CourseCatalogItem => {
     const seatsTaken = course.seats_taken ?? 0;
-    const paymentStatuses = enrollments.get(course.id);
+    const enrollment = enrollments.get(course.id);
+    const paymentStatuses = enrollment?.paymentStatuses;
 
     let status: CourseCatalogItem["status"] = seatsTaken >= course.capacity ? "full" : "available";
     if (paymentStatuses) {
@@ -81,6 +85,7 @@ async function StudentClassesContent() {
       name: course.name,
       seatsTaken,
       status,
+      studentCourseId: enrollment?.id ?? null,
       studentHourlyRate: course.student_hourly_rate,
       tutorName: tutorNames.get(course.tutor_id) ?? "-",
     };

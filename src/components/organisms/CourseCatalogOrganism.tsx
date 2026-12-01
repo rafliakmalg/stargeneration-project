@@ -14,6 +14,7 @@ export type CourseCatalogItem = {
   seatsTaken: number;
   // Posisi siswa yang login di kelas ini.
   status: "available" | "full" | "paid" | "pending_verification" | "unpaid";
+  studentCourseId: string | null;
   studentHourlyRate: number;
   tutorName: string;
 };
@@ -72,7 +73,17 @@ function CourseCatalogAction({ course }: { course: CourseCatalogItem }) {
     case "full":
       return <BadgeAtom tone="muted">Penuh</BadgeAtom>;
     case "paid":
-      return <BadgeAtom tone="success">Terdaftar</BadgeAtom>;
+      return (
+        <div className="flex flex-col items-end gap-1">
+          <BadgeAtom tone="success">Terdaftar</BadgeAtom>
+          <ButtonLinkAtom
+            href={`/student/student-payments/form?student_course_id=${course.studentCourseId}`}
+            variant="link"
+          >
+            Perpanjang paket
+          </ButtonLinkAtom>
+        </div>
+      );
     case "pending_verification":
       return <BadgeAtom tone="gold">Menunggu verifikasi</BadgeAtom>;
     case "unpaid":

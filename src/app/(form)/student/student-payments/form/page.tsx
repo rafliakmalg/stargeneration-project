@@ -5,15 +5,25 @@ import { ButtonLinkAtom } from "@/components/atoms/ButtonLinkAtom";
 import { LoadingAtom } from "@/components/atoms/LoadingAtom";
 import { PageHeaderMolecule } from "@/components/molecules/PageHeaderMolecule";
 import {
+  EnrollmentFormOrganism,
+  type EnrollmentFormState,
+} from "@/components/organisms/EnrollmentFormOrganism";
+import {
   PaymentProofFormOrganism,
   type PaymentProofFormState,
 } from "@/components/organisms/PaymentProofFormOrganism";
 import { createClient } from "@/lib/supabase/server";
 import { formatActionError, formatRejectionNote } from "@/lib/utils";
 
-export const metadata: Metadata = {
-  title: "Unggah Bukti Bayar",
-};
+// Dengan ?id = unggah bukti invoice itu; tanpa ?id dengan ?student_course_id = perpanjang paket (invoice baru).
+export async function generateMetadata({
+  searchParams,
+}: PageProps<"/student/student-payments/form">): Promise<Metadata> {
+  const { id } = await searchParams;
+  return {
+    title: id ? "Unggah Bukti Bayar" : "Perpanjang Paket",
+  };
+}
 
 const proofMimeTypes = [
   "application/pdf",
@@ -22,7 +32,30 @@ const proofMimeTypes = [
   "image/webp",
 ];
 
-export default function StudentInvoiceFormPage({ searchParams }: PageProps<"/student/student-payments/form">) {
+export default function StudentPaymentFormPage({ searchParams }: PageProps<"/student/student-payments/form">) {
+  return (
+    <Suspense fallback={<LoadingAtom />}>
+      <StudentPaymentForm searchParams={searchParams} />
+    </Suspense>
+  );
+}
+
+// Judul ikut di sini karena bergantung pada ?id.
+async function StudentPaymentForm({ searchParams }: Pick<PageProps<"/student/student-payments/form">, "searchParams">) {
+  const {
+    id,
+    student_course_id: studentCourseId,
+  } = await searchParams;
+
+  let form;
+  if (typeof id === "string") {
+    form = <StudentPaymentProofForm studentPaymentId={id} />;
+  } else if (typeof studentCourseId === "string") {
+    form = <StudentRenewalForm studentCourseId={studentCourseId} />;
+  } else {
+    notFound();
+  }
+
   return (
     <>
       <PageHeaderMolecule
@@ -34,22 +67,86 @@ export default function StudentInvoiceFormPage({ searchParams }: PageProps<"/stu
             Kembali
           </ButtonLinkAtom>
         )}
-        title="Unggah Bukti Bayar"
+        title={typeof id === "string" ? "Unggah Bukti Bayar" : "Perpanjang Paket"}
       />
-      <Suspense fallback={<LoadingAtom />}>
-        <StudentInvoiceForm searchParams={searchParams} />
-      </Suspense>
+      {form}
     </>
   );
 }
 
-async function StudentInvoiceForm({ searchParams }: Pick<PageProps<"/student/student-payments/form">, "searchParams">) {
-  const { id } = await searchParams;
-  if (typeof id !== "string") {
+async function StudentRenewalForm({ studentCourseId }: { studentCourseId: string }) {
+  const supabase = await createClient();
+  // RLS: pendaftaran siswa lain tidak terbaca, jadi ikut 404.
+  const {
+    data: enrollment,
+    error,
+  } = await supabase
+    .from("student_courses")
+    .select("course_id, status")
+    .eq("id", studentCourseId)
+    .maybeSingle();
+  if (error || !enrollment) {
     notFound();
   }
-  const studentPaymentId = id;
 
+  const { data: course } = await supabase
+    .from("courses_for_student")
+    .select("is_active, level, mode, name, student_hourly_rate, tutor_id")
+    .eq("id", enrollment.course_id)
+    .maybeSingle();
+  if (!course) {
+    notFound();
+  }
+  const { data: tutor } = await supabase
+    .from("users")
+    .select("name")
+    .eq("id", course.tutor_id)
+    .maybeSingle();
+
+  // Hanya untuk pesan di layar; database tetap menolak.
+  let blockedReason: string | null = null;
+  if (enrollment.status !== "active") {
+    blockedReason = "Pendaftaran Anda di kelas ini sudah dibatalkan. Daftar ulang lewat halaman Kelas.";
+  } else if (!course.is_active) {
+    blockedReason = "Kelas sudah diarsipkan.";
+  }
+
+  async function createStudentPayment(_state: EnrollmentFormState, formData: FormData): Promise<EnrollmentFormState> {
+    "use server";
+    const hours = String(formData.get("hours") ?? "");
+    const supabase = await createClient();
+    const { error } = await supabase.rpc("create_student_payment", {
+      hours: Number(hours),
+      student_course_id: studentCourseId,
+    });
+    if (error) {
+      return {
+        error: formatActionError(error),
+        hours,
+      };
+    }
+    redirect("/student/student-payments");
+  }
+
+  return (
+    <EnrollmentFormOrganism
+      blockedReason={blockedReason}
+      cancelHref="/student/student-payments"
+      course={{
+        level: course.level,
+        mode: course.mode,
+        name: course.name,
+        studentHourlyRate: course.student_hourly_rate,
+        tutorName: tutor?.name ?? "-",
+      }}
+      info="Invoice baru memakai tarif kelas yang berlaku sekarang; sisa jam Anda tetap tersimpan dan ditambah paket ini."
+      onSubmit={createStudentPayment}
+      submitLabel="Buat invoice perpanjangan"
+    />
+  );
+}
+
+async function StudentPaymentProofForm({ studentPaymentId }: { studentPaymentId: string }) {
   const supabase = await createClient();
   // RLS: invoice siswa lain tidak terbaca, jadi ikut 404.
   const {

@@ -107,6 +107,7 @@ async function StudentEnrollmentForm({ searchParams }: Pick<PageProps<"/student/
         tutorName: tutor?.name ?? "-",
       }}
       onSubmit={createStudentCourse}
+      submitLabel="Daftar & buat invoice"
     />
   );
 }

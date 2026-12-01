@@ -23,12 +23,13 @@ export type LessonItem = {
 };
 
 type LessonListOrganismProps = {
-  // Awalan route untuk Ubah & Batalkan, mis. "/tutor/schedules".
-  basePath: string;
+  // Tanpa basePath/onStart/onFinish = hanya dilihat (mis. halaman siswa).
+  // basePath: awalan route untuk Ubah & Batalkan, mis. "/tutor/schedules".
+  basePath?: string;
   emptyMessage: string;
   lessons: LessonItem[];
-  onFinish: (scheduleId: string) => Promise<string | null>;
-  onStart: (scheduleId: string) => Promise<string | null>;
+  onFinish?: (scheduleId: string) => Promise<string | null>;
+  onStart?: (scheduleId: string) => Promise<string | null>;
 };
 
 const statusTones = {
@@ -98,7 +99,7 @@ export function LessonListOrganism({
                 </div>
               </div>
               <div className="flex flex-wrap items-center gap-2 sm:justify-end">
-                {lesson.canStart && (
+                {lesson.canStart && onStart && (
                   <ConfirmDialogMolecule
                     confirmLabel="Mulai"
                     message={`${lesson.courseName}, ${lesson.timeLabel}. Les ditandai berlangsung.`}
@@ -107,7 +108,7 @@ export function LessonListOrganism({
                     triggerLabel="Mulai"
                   />
                 )}
-                {lesson.canFinish && (
+                {lesson.canFinish && onFinish && (
                   <ConfirmDialogMolecule
                     confirmLabel="Selesai"
                     message="Jam siswa peserta langsung dipotong dan tidak bisa dibatalkan tutor."
@@ -116,7 +117,7 @@ export function LessonListOrganism({
                     triggerLabel="Selesai"
                   />
                 )}
-                {lesson.canEdit && (
+                {lesson.canEdit && basePath && (
                   <ButtonLinkAtom
                     href={`${basePath}/form?id=${lesson.id}`}
                     variant="secondary"
@@ -124,7 +125,7 @@ export function LessonListOrganism({
                     Ubah
                   </ButtonLinkAtom>
                 )}
-                {lesson.canCancel && (
+                {lesson.canCancel && basePath && (
                   <ButtonLinkAtom
                     href={`${basePath}/cancel?id=${lesson.id}`}
                     variant="link"

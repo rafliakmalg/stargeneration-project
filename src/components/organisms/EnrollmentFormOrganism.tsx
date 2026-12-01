@@ -26,7 +26,10 @@ type EnrollmentFormOrganismProps = {
     studentHourlyRate: number;
     tutorName: string;
   };
+  // Info tambahan di ringkasan kelas, mis. sisa jam saat perpanjang paket.
+  info?: string;
   onSubmit: (state: EnrollmentFormState, formData: FormData) => Promise<EnrollmentFormState>;
+  submitLabel: string;
 };
 
 const packageHours = [
@@ -40,7 +43,9 @@ export function EnrollmentFormOrganism({
   blockedReason,
   cancelHref,
   course,
+  info,
   onSubmit,
+  submitLabel,
 }: EnrollmentFormOrganismProps) {
   const [state, formAction, pending] = useActionState(onSubmit, {
     error: null,
@@ -71,6 +76,7 @@ export function EnrollmentFormOrganism({
             {" "}
             per jam
           </p>
+          {info && <p className="text-sm font-semibold">{info}</p>}
         </div>
       </CardAtom>
 
@@ -117,7 +123,7 @@ export function EnrollmentFormOrganism({
           disabled={pending || Boolean(blockedReason)}
           type="submit"
         >
-          {pending ? "Memproses…" : "Daftar & buat invoice"}
+          {pending ? "Memproses…" : submitLabel}
         </ButtonAtom>
       </div>
     </form>

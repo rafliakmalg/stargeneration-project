@@ -181,14 +181,17 @@ export function isInvoiceOverdue(
   return status === "unpaid" && dueDate < formatDateInputWIB(new Date());
 }
 
-// Satu baris jadwal → item tampilan LessonListOrganism. Tombol hanya untuk tutor les itu sendiri.
+// Satu baris jadwal → item tampilan LessonListOrganism. Tombol hanya bila `canManage`
+// (tutor kelas); Mulai/Selesai hanya untuk tutor les itu sendiri.
 export function formatLessonItem({
+  canManage,
   courseName,
   now,
   participantNames,
   schedule,
   userId,
 }: {
+  canManage: boolean;
   courseName: string;
   now: Date;
   participantNames: string[];
@@ -204,8 +207,8 @@ export function formatLessonItem({
   };
   userId: string;
 }): LessonItem {
-  const isOwn = schedule.tutor_id === userId;
-  const isUpcoming = schedule.status === "scheduled" && now < new Date(schedule.starts_at);
+  const isOwn = canManage && schedule.tutor_id === userId;
+  const isUpcoming = canManage && schedule.status === "scheduled" && now < new Date(schedule.starts_at);
 
   let detail: string | null = null;
   if (schedule.status === "cancelled" && schedule.cancellation_reason) {
@@ -214,7 +217,7 @@ export function formatLessonItem({
     detail = [formatCancellationReason(schedule.cancellation_reason), note].filter(Boolean).join(": ");
   } else if (schedule.status === "completed") {
     detail = participantNames.length > 0 ? `Peserta: ${participantNames.join(", ")}` : "Tanpa peserta";
-  } else if (!isOwn) {
+  } else if (canManage && !isOwn) {
     detail = "Diajar tutor pengganti";
   }
 
