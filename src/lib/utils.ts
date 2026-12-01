@@ -49,6 +49,15 @@ export function formatDateInputWIB(date: Date): string {
   }).format(date);
 }
 
+const paymentMethodLabels: Record<Database["public"]["Enums"]["enum_payment_method"], string> = {
+  cash: "Tunai",
+  transfer: "Transfer",
+};
+
+export function formatPaymentMethod(method: Database["public"]["Enums"]["enum_payment_method"]): string {
+  return paymentMethodLabels[method];
+}
+
 const paymentStatusLabels: Record<Database["public"]["Enums"]["enum_payment_status"], string> = {
   paid: "Lunas",
   pending_verification: "Menunggu verifikasi",
