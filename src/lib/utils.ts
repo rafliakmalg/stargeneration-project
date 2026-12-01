@@ -324,3 +324,54 @@ export function calculateLessonProjection({
     };
   });
 }
+
+const logRefLabels: Record<string, string> = {
+  courses: "Kelas",
+  documents: "Dokumen",
+  logbook_item_notes: "Catatan pribadi logbook",
+  logbook_items: "Entri logbook",
+  logbooks: "Logbook",
+  schedules: "Les",
+  student_courses: "Pendaftaran",
+  student_payments: "Invoice siswa",
+  student_schedules: "Pemotongan jam",
+  tutor_earnings: "Bayaran per les",
+  tutor_payments: "Tagihan tutor",
+  users: "Pengguna",
+};
+
+// Nama tabel di log → label tampilan; tabel yang tidak dikenal ditampilkan apa adanya.
+export function formatLogRef(ref: string): string {
+  return logRefLabels[ref] ?? ref;
+}
+
+// Kolom jejak yang berubah di setiap update, jadi tidak perlu ditampilkan sebagai perubahan.
+const ignoredLogKeys = new Set([
+  "created_at",
+  "created_by_id",
+  "status_history",
+  "updated_at",
+  "updated_by_id",
+]);
+
+function formatLogValue(value: unknown): string {
+  if (value === null || value === undefined || value === "") {
+    return "–";
+  }
+  const text = typeof value === "string" ? value : JSON.stringify(value);
+  return text.length > 60 ? `${text.slice(0, 57)}…` : text;
+}
+
+// Ringkasan perubahan satu baris log, mis. ["status: unpaid → paid"].
+export function formatLogChanges(before: unknown, after: unknown): string[] {
+  const beforeRow = (before ?? {}) as Record<string, unknown>;
+  const afterRow = (after ?? {}) as Record<string, unknown>;
+  return Object.keys({
+    ...beforeRow,
+    ...afterRow,
+  })
+    .filter((key) => !ignoredLogKeys.has(key))
+    .filter((key) => JSON.stringify(beforeRow[key]) !== JSON.stringify(afterRow[key]))
+    .sort()
+    .map((key) => `${key}: ${formatLogValue(beforeRow[key])} → ${formatLogValue(afterRow[key])}`);
+}

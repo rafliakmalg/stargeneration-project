@@ -26,7 +26,7 @@ export function SelectAtom({
       defaultValue={defaultValue ?? ""}
       id={id}
       name={name}
-      onChange={(event) => onChange?.(event.target.value)}
+      onChange={onChange ? (event) => onChange(event.target.value) : undefined}
       required={required}
     >
       {placeholder && (
