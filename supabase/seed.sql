@@ -383,7 +383,7 @@ begin
   perform public.upload_student_payment_proof(
     'bukti-transfer.png',
     'image/png',
-    99322,
+    70941,
     _andi_id || '/bukti-transfer.png',
     _payment_id
   );
