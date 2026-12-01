@@ -5,19 +5,19 @@ import { Suspense } from "react";
 // Placeholder. No ?id = create ("Buat"), ?id=... = edit ("Ubah").
 export async function generateMetadata({
   searchParams,
-}: PageProps<"/admin/lessons/form">): Promise<Metadata> {
+}: PageProps<"/admin/schedules/form">): Promise<Metadata> {
   const { id } = await searchParams;
   return { title: id ? "Ubah Les" : "Buat Les" };
 }
 
-async function FormHeader({ searchParams }: Pick<PageProps<"/admin/lessons/form">, "searchParams">) {
+async function FormHeader({ searchParams }: Pick<PageProps<"/admin/schedules/form">, "searchParams">) {
   const { id } = await searchParams;
   return (
     <header className="mb-6 flex items-center justify-between">
       <h1 className="text-2xl font-semibold">{id ? "Ubah Les" : "Buat Les"}</h1>
       <Link
         className="text-sm text-gray-600 hover:underline"
-        href="/admin/lessons"
+        href="/admin/schedules"
       >
         Kembali
       </Link>
@@ -25,7 +25,7 @@ async function FormHeader({ searchParams }: Pick<PageProps<"/admin/lessons/form"
   );
 }
 
-export default function AdminLessonFormPage({ searchParams }: PageProps<"/admin/lessons/form">) {
+export default function AdminLessonFormPage({ searchParams }: PageProps<"/admin/schedules/form">) {
   return (
     <Suspense>
       <FormHeader searchParams={searchParams} />

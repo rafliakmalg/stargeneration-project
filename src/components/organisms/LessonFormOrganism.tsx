@@ -1,0 +1,173 @@
+"use client";
+
+import { useActionState, useState } from "react";
+import { AlertAtom } from "@/components/atoms/AlertAtom";
+import { ButtonAtom } from "@/components/atoms/ButtonAtom";
+import { ButtonLinkAtom } from "@/components/atoms/ButtonLinkAtom";
+import { CardAtom } from "@/components/atoms/CardAtom";
+import { InputAtom } from "@/components/atoms/InputAtom";
+import { RadioCardAtom } from "@/components/atoms/RadioCardAtom";
+import { SelectAtom } from "@/components/atoms/SelectAtom";
+import { FormFieldMolecule } from "@/components/molecules/FormFieldMolecule";
+import { formatDate, formatEndTime } from "@/lib/utils";
+
+export type LessonFormValues = {
+  courseId: string;
+  date: string;
+  duration: string;
+  startTime: string;
+};
+
+export type LessonFormState = {
+  error: string | null;
+  values: LessonFormValues;
+};
+
+type LessonFormOrganismProps = {
+  cancelHref: string;
+  courses: {
+    id: string;
+    name: string;
+  }[];
+  initialValues: LessonFormValues;
+  // Saat ubah, kelas tidak bisa diganti (pindah kelas = batalkan lalu buat baru).
+  isEdit: boolean;
+  minDate: string;
+  onSubmit: (state: LessonFormState, formData: FormData) => Promise<LessonFormState>;
+};
+
+const durations = [
+  "1",
+  "1.5",
+  "2",
+  "2.5",
+  "3",
+];
+
+export function LessonFormOrganism({
+  cancelHref,
+  courses,
+  initialValues,
+  isEdit,
+  minDate,
+  onSubmit,
+}: LessonFormOrganismProps) {
+  // `attempt` sebagai key agar form dipasang ulang dengan nilai yang baru dikirim setelah gagal.
+  const [state, formAction, pending] = useActionState(
+    async (previous: LessonFormState & { attempt: number }, formData: FormData) => ({
+      ...(await onSubmit(previous, formData)),
+      attempt: previous.attempt + 1,
+    }),
+    {
+      attempt: 0,
+      error: null,
+      values: initialValues,
+    },
+  );
+  const [startTime, setStartTime] = useState(initialValues.startTime);
+  const [duration, setDuration] = useState(initialValues.duration);
+  const values = state.values;
+  const endTime = formatEndTime(startTime, duration);
+
+  return (
+    <form
+      action={formAction}
+      className="flex flex-col gap-6"
+      key={state.attempt}
+    >
+      <CardAtom>
+        <div className="flex flex-col gap-4">
+          <FormFieldMolecule
+            hint={isEdit ? "Kelas tidak bisa diganti. Untuk pindah kelas, batalkan les ini lalu buat les baru." : "Les hanya bisa dibuat bila kelas punya minimal 1 siswa yang sudah bayar."}
+            htmlFor="courseId"
+            label="Kelas"
+          >
+            {isEdit ? (
+              <p className="text-sm font-semibold">{courses.find((course) => course.id === values.courseId)?.name ?? "-"}</p>
+            ) : (
+              <SelectAtom
+                defaultValue={values.courseId}
+                id="courseId"
+                name="courseId"
+                options={courses.map((course) => ({
+                  label: course.name,
+                  value: course.id,
+                }))}
+                placeholder="Pilih kelas"
+                required
+              />
+            )}
+          </FormFieldMolecule>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <FormFieldMolecule
+              htmlFor="date"
+              label="Tanggal"
+            >
+              <InputAtom
+                defaultValue={values.date}
+                id="date"
+                min={minDate}
+                name="date"
+                required
+                type="date"
+              />
+            </FormFieldMolecule>
+            <FormFieldMolecule
+              hint="Waktu Indonesia Barat (WIB)."
+              htmlFor="startTime"
+              label="Jam mulai"
+            >
+              <InputAtom
+                defaultValue={values.startTime}
+                id="startTime"
+                name="startTime"
+                onChange={setStartTime}
+                required
+                type="time"
+              />
+            </FormFieldMolecule>
+          </div>
+          <fieldset className="flex flex-col gap-2">
+            <legend className="mb-1.5 text-sm font-medium">Durasi</legend>
+            <div className="grid grid-cols-3 gap-2 sm:grid-cols-5">
+              {durations.map((option) => (
+                <RadioCardAtom
+                  checked={duration === option}
+                  key={option}
+                  name="duration"
+                  onChange={setDuration}
+                  required
+                  value={option}
+                >
+                  <span className="text-center font-bold">{option.replace(".", ",")} jam</span>
+                </RadioCardAtom>
+              ))}
+            </div>
+            <p className="text-xs text-cloud-dark">
+              {endTime ? `Selesai pukul ${endTime} WIB.` : "Pilih jam mulai dan durasi untuk melihat jam selesai."}
+            </p>
+          </fieldset>
+          <p className="text-xs text-cloud-dark">
+            Tanggal paling cepat {formatDate(minDate)}. Les tidak boleh bentrok dengan les Anda yang lain maupun les siswa di kelas lain.
+          </p>
+        </div>
+      </CardAtom>
+
+      {state.error && <AlertAtom>{state.error}</AlertAtom>}
+      <div className="flex justify-end gap-2">
+        <ButtonLinkAtom
+          href={cancelHref}
+          variant="secondary"
+        >
+          Batal
+        </ButtonLinkAtom>
+        <ButtonAtom
+          disabled={pending}
+          type="submit"
+        >
+          {pending ? "Menyimpan…" : isEdit ? "Simpan perubahan" : "Buat les"}
+        </ButtonAtom>
+      </div>
+    </form>
+  );
+}
