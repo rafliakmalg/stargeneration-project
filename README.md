@@ -67,16 +67,22 @@ NEXT_PUBLIC_SUPABASE_ANON_KEY=<ANON_KEY dari langkah 2>
 
 ### 4. Jalankan Next.js
 
-**Cara yang sudah dites: Node di host.**
+**Dengan Node di host:**
 
 ```bash
 npm install
 npm run dev
 ```
 
-Buka http://localhost:3000/login.
+**Tanpa Node di host (cara yang kami pakai selama pengembangan):** jalankan Next.js di container Node. Di dalam container, `127.0.0.1:54321` diteruskan ke Supabase di host, karena Next.js memanggil Supabase dari sisi server dan URL-nya harus tetap `127.0.0.1` (nama cookie login diambil dari URL itu).
 
-**Tanpa Node di host:** jalankan container Node dengan folder repo di-mount dan port `3000` dibuka, lalu teruskan koneksi `127.0.0.1:54321` di dalam container ke `host.docker.internal:54321` (mis. dengan `socat`), kemudian `npm install && npm run dev -- -H 0.0.0.0`. Penerus ini diperlukan karena Next.js memanggil Supabase dari sisi server, dan `127.0.0.1` di dalam container bukan host.
+```bash
+docker run --rm -it -p 3000:3000 --add-host host.docker.internal:host-gateway \
+  -v "$PWD":/app -w /app node:22-bookworm-slim sh -c \
+  "node -e \"const n=require('net');n.createServer(c=>{const u=n.connect(54321,'host.docker.internal');c.pipe(u).pipe(c)}).listen(54321,'127.0.0.1')\" & npm install && npx next dev -H 0.0.0.0"
+```
+
+Buka http://localhost:3000/login.
 
 > **Catatan:** service `app` di `docker-compose.yml` ditujukan untuk build produksi. Untuk menjalankan lokal, pakai salah satu cara di atas, karena halaman dan Server Action memanggil `127.0.0.1:54321` dari sisi server, dan alamat itu di dalam container tidak mengarah ke Supabase di host.
 
@@ -124,13 +130,13 @@ Rute mengikuti nama tabel di database (`courses`, `schedules`, `student-payments
 
 | Rute | Isi |
 |---|---|
-| `/admin/dashboard` | Ringkasan antrean (bukti bayar, logbook menunggu review, les Terlewat, tagihan belum dibayar) dan profit per kelas per bulan: pendapatan, biaya tutor, margin |
+| `/admin/dashboard` | Antrean kerja (bukti bayar menunggu verifikasi, invoice lewat jatuh tempo, logbook menunggu review, les Terlewat, bayaran tutor belum ditransfer) dan profit per kelas per bulan: pendapatan, biaya tutor, margin, tanda final/proyeksi, serta uang masuk bulan itu |
 | `/admin/courses`, `/admin/courses/form` | Daftar kelas (tab Aktif/Arsip), buat & ubah kelas dengan penjelasan dampak perubahan tarif/tutor |
 | `/admin/student-courses` | Sisa jam semua siswa per kelas, urut dari paling sedikit, dengan status cukup/tidak untuk les berikutnya |
 | `/admin/student-payments`, `/admin/student-payments/form?id=…` | Ringkasan tagihan belum dibayar, antrean per status; verifikasi / tolak bukti, tandai Lunas, void, batalkan Lunas |
 | `/admin/schedules`, `/admin/schedules/form` | Les semua kelas: Perlu tindakan (Terlewat) / Mendatang / Riwayat; buat les dengan pilihan tutor dan proyeksi peserta; per les: ubah waktu/tutor, ganti tutor, batalkan, tandai terlaksana |
 | `/admin/logbooks`, `/admin/logbooks/form?id=…` | Antrean logbook per status; entri, preview bayaran tutor, Approve atau Kembalikan untuk revisi |
-| `/admin/tutor-payments`, `/admin/tutor-payments/form` | Tagihan bayaran tutor per status; lunasi beberapa tagihan sekaligus dengan satu bukti transfer |
+| `/admin/tutor-payments`, `/admin/tutor-payments/form` | Tagihan bayaran tutor per status; lunasi beberapa tagihan sekaligus dengan satu bukti transfer, atau batalkan Lunas yang salah tandai |
 | `/admin/logs` | Audit log: setiap perubahan data (siapa, kapan, sebelum → sesudah, alasan) |
 
 **Tutor**

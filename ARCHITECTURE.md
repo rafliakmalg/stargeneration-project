@@ -24,7 +24,7 @@ Berlapis, dari yang paling sulit ditembus:
 | **4. Trigger** | `update_timestamps`, `create_log` (audit), `create_user_from_auth` (akun login → `users`) | Dipasang sekali, tidak mungkin lupa dipanggil |
 | **5. pg_cron** (di dalam Postgres) | Tiap menit: batalkan les tanpa peserta 4 jam sebelum mulai. Tiap 23.59 WIB: selesaikan les yang dimulai tapi lupa ditutup | Tidak bergantung pada Next.js atau browser yang terbuka |
 
-**Next.js hanya penghubung.** Setiap `page.tsx` mengambil data, mendefinisikan Server Action inline yang memanggil satu fungsi aksi, lalu merender organism. `src/proxy.ts` menyegarkan sesi dan mengarahkan `/admin`, `/tutor`, `/student` ke role yang benar. **UI hanya untuk kenyamanan** (menyembunyikan tombol, pesan ramah); tidak ada aturan bisnis yang hanya ada di UI.
+**Next.js hanya penghubung.** Setiap `page.tsx` mengambil data, mendefinisikan Server Action inline, lalu merender organism. Server Action memanggil fungsi aksi lewat `supabase.rpc`; perubahan sederhana yang diizinkan RLS (mis. isi entri logbook, catatan pribadi) ditulis langsung ke tabelnya, dan file bukti diunggah ke Storage privat sebelum aksinya dipanggil. `src/proxy.ts` menyegarkan sesi dan mengarahkan `/admin`, `/tutor`, `/student` ke role yang benar. **UI hanya untuk kenyamanan** (menyembunyikan tombol, pesan ramah); tidak ada aturan bisnis yang hanya ada di UI.
 
 ### Kolom tarif per role
 

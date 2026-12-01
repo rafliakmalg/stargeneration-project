@@ -144,7 +144,7 @@ Brief menyebut empat masalah nyata. Kami memilih satu improvement untuk masing-m
   - Tab per status (default: Perlu verifikasi) dan tanda **Lewat jatuh tempo**.
   - Satu halaman proses per invoice: pratinjau bukti, riwayat status, dan aksi sesuai status.
   - Siswa mengunggah bukti sendiri dan melihat alasan bila ditolak.
-  - Ringkasan yang sama tampil di dashboard admin bersama antrean kerja lainnya.
+  - Dashboard admin menampilkan kartu antrean: jumlah bukti bayar menunggu verifikasi, dan jumlah serta nominal invoice lewat jatuh tempo.
 - **Siapa terbantu:**
   - Admin melihat antrean kerjanya langsung.
   - Siswa tahu cara membayar tanpa WhatsApp.
@@ -160,9 +160,9 @@ Brief menyebut empat masalah nyata. Kami memilih satu improvement untuk masing-m
 
 - **Yang dibuat:**
   - Data yang jujur: setiap pemotongan jam menyimpan tarif invoice yang terpakai (`student_schedules`) dan setiap les menyimpan tarif tutornya (`schedules`).
-  - Laporan profit per kelas per bulan di dashboard admin, dengan rincian per les:
-    - Pendapatan les = jumlah (durasi × tarif invoice yang terpakai) dari siswa peserta.
-    - Biaya = durasi × tarif tutor les itu.
+  - Laporan profit per kelas per bulan di dashboard admin (tab per bulan), berisi jumlah les terlaksana dan:
+    - Pendapatan = jumlah (jam terpotong × tarif invoice yang terpakai) dari siswa peserta.
+    - Biaya = durasi les × tarif tutor les itu.
     - Margin = selisihnya.
   - Angka **final** (logbook sudah approved) dipisah dari **proyeksi** (les selesai tapi logbook belum approved); uang masuk dari invoice Lunas ditampilkan terpisah sebagai info kas.
 - **Siapa terbantu:** pemilik dan admin saat memutuskan tarif, kapasitas, atau menutup kelas.
@@ -191,13 +191,15 @@ Brief menyebut empat masalah nyata. Kami memilih satu improvement untuk masing-m
 ### Pendukung
 
 - **Audit log:** setiap baris yang berubah tercatat otomatis (siapa, kapan, sebelum/sesudah, alasan) dan bisa ditelusuri admin di `/admin/logs`. Menggantikan WhatsApp sebagai jejak keputusan.
-- **Catatan pribadi per siswa** di entri logbook: hanya terlihat siswa itu dan admin, dijaga RLS. Isi entri umum tetap sama untuk seluruh kelas.
-- **Notifikasi di aplikasi** untuk kejadian yang menunggu tindakan: bukti bayar baru, bukti ditolak, les dibatalkan, logbook dikembalikan/di-approve, tagihan tutor Lunas.
+- **Catatan pribadi per siswa** di entri logbook: tabel terpisah dengan RLS sehingga hanya siswa itu, tutor les, dan admin yang bisa membacanya; siswa melihatnya di halaman logbook. Isi entri umum tetap sama untuk seluruh kelas.
+- **Notifikasi** dibuat otomatis oleh fungsi aksi dan disimpan per penerima (tabel `notifications`) untuk kejadian yang menunggu tindakan: bukti bayar baru, bukti ditolak, les dibatalkan, logbook dikembalikan/di-approve, tagihan tutor Lunas.
 
 ---
 
 ## Yang akan dibangun berikutnya
 
+- **Kotak notifikasi di aplikasi:** datanya sudah dibuat oleh database untuk setiap kejadian penting; tinggal ditampilkan di header dengan tanda belum dibaca.
+- **Form catatan pribadi per siswa** di halaman logbook tutor; tabel dan aturan aksesnya sudah ada.
 - **Jadwal berulang:** slot mingguan (mis. "setiap Jumat 19.30–21.00 selama Januari") menghasilkan semua les sekaligus, tiap les tetap dicek bentrok. Semua kelas grup Star Generation memakai slot mingguan tetap, jadi ini yang paling menghemat waktu tutor dan admin.
 - **Pindah kelas:** sisa jam dikonversi ke nilai uang (sisa jam × tarif lama) lalu dipakai di kelas baru.
 - **Batas perubahan jadwal** (N jam sebelum les) yang bisa diatur admin.
