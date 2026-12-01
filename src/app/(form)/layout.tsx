@@ -1,11 +1,8 @@
-// Single focused layout for every create/edit form (no sidebar).
-// Later: FormTemplate (title + Kembali/Batal, form centered).
+import type { ReactNode } from "react";
+import { FormTemplate } from "@/components/templates/FormTemplate";
+
 export default function FormLayout({
   children,
-}: Readonly<{ children: React.ReactNode }>) {
-  return (
-    <div className="min-h-screen bg-gray-50">
-      <main className="mx-auto w-full max-w-2xl px-4 py-8">{children}</main>
-    </div>
-  );
+}: Readonly<{ children: ReactNode }>) {
+  return <FormTemplate>{children}</FormTemplate>;
 }

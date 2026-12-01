@@ -1,13 +1,42 @@
-// Per-role sidebar menu (admin / tutor / student). Filled in later.
-export type UserRole = "admin" | "tutor" | "student";
+import type { Database } from "@/types/database";
+
+export type UserRole = Database["public"]["Enums"]["enum_user_role"];
 
 export type NavigationItem = {
   href: string;
   label: string;
 };
 
+// Menu ditambah seiring halaman fiturnya dibuat.
 export const navigationByRole: Record<UserRole, NavigationItem[]> = {
-  admin: [],
-  student: [],
-  tutor: [],
+  admin: [
+    {
+      href: "/admin/dashboard",
+      label: "Dashboard",
+    },
+  ],
+  student: [
+    {
+      href: "/student/dashboard",
+      label: "Dashboard",
+    },
+  ],
+  tutor: [
+    {
+      href: "/tutor/dashboard",
+      label: "Dashboard",
+    },
+  ],
+};
+
+export const homeByRole: Record<UserRole, string> = {
+  admin: "/admin/dashboard",
+  student: "/student/dashboard",
+  tutor: "/tutor/dashboard",
+};
+
+export const roleLabels: Record<UserRole, string> = {
+  admin: "Admin",
+  student: "Siswa",
+  tutor: "Tutor",
 };

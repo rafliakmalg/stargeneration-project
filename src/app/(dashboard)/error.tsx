@@ -1,5 +1,8 @@
 "use client";
 
+import { AlertAtom } from "@/components/atoms/AlertAtom";
+import { ButtonAtom } from "@/components/atoms/ButtonAtom";
+
 export default function DashboardError({
   error,
   reset,
@@ -8,15 +11,14 @@ export default function DashboardError({
   reset: () => void;
 }) {
   return (
-    <div className="space-y-2">
-      <p className="text-sm text-red-600">Something went wrong: {error.message}</p>
-      <button
-        className="rounded border px-3 py-1 text-sm"
+    <div className="flex max-w-lg flex-col items-start gap-3">
+      <AlertAtom>Terjadi kesalahan: {error.message}</AlertAtom>
+      <ButtonAtom
         onClick={reset}
-        type="button"
+        variant="secondary"
       >
-        Try again
-      </button>
+        Coba lagi
+      </ButtonAtom>
     </div>
   );
 }

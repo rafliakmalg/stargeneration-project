@@ -1,9 +1,13 @@
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
+import { connection } from "next/server";
 import type { Database } from "@/types/database";
 
-// Supabase client for server code (pages, Server Actions). Reads the auth cookies.
+// Supabase client untuk kode di server (halaman, Server Actions). Membaca cookie login.
 export async function createClient() {
+  // Data user selalu dibaca saat request. Tanpa ini Next mencoba prerender
+  // dan gagal karena Supabase membaca jam sekarang untuk cek token kedaluwarsa.
+  await connection();
   const cookieStore = await cookies();
 
   return createServerClient<Database>(
@@ -17,13 +21,15 @@ export async function createClient() {
         setAll(cookiesToSet) {
           try {
             cookiesToSet.forEach(({
-              name, options, value 
+              name,
+              options,
+              value,
             }) =>
               cookieStore.set(name, value, options),
             );
           } catch {
-            // Called from a Server Component: cookies are read-only there.
-            // The proxy (src/proxy.ts) refreshes the session, so this can be ignored.
+            // Dipanggil dari Server Component: cookie hanya bisa dibaca di sana.
+            // Sesi sudah diperbarui oleh src/proxy.ts, jadi aman diabaikan.
           }
         },
       },
