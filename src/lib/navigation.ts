@@ -34,6 +34,10 @@ export const navigationByRole: Record<UserRole, NavigationItem[]> = {
       href: "/admin/logbooks",
       label: "Logbook",
     },
+    {
+      href: "/admin/tutor-payments",
+      label: "Bayaran Tutor",
+    },
   ],
   student: [
     {
