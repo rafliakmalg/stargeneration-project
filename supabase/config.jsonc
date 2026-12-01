@@ -4,7 +4,7 @@
   // https://supabase.com/docs/guides/local-development/cli/config
   // A string used to distinguish different Supabase projects on the same host. Defaults to the
   // working directory name when running `supabase init`.
-  "project_id": "w",
+  "project_id": "stargeneration",
 
   "api": {
     "enabled": true,
@@ -135,15 +135,15 @@
     // The maximum file size allowed (e.g. "5MB", "500KB").
     "file_size_limit": "50MiB",
 
-    // Uncomment to configure local storage buckets
-    // "buckets": {
-    //   "images": {
-    //     "public": false,
-    //     "file_size_limit": "50MiB",
-    //     "allowed_mime_types": ["image/png", "image/jpeg"],
-    //     "objects_path": "./images"
-    //   }
-    // },
+    // Bucket dibuat di migration; di sini hanya untuk mengunggah file contoh seed (bukti bayar demo)
+    "buckets": {
+      "documents": {
+        "public": false,
+        "file_size_limit": "5MiB",
+        "allowed_mime_types": ["image/jpeg", "image/png", "image/webp", "application/pdf"],
+        "objects_path": "./seed-files/documents"
+      }
+    },
 
     // Allow connections via S3 compatible clients
     "s3_protocol": {
@@ -450,7 +450,7 @@
   },
 
   "edge_runtime": {
-    "enabled": true,
+    "enabled": false, // not used: business rules live in Postgres
     // Supported request policies: `oneshot`, `per_worker`.
     // `per_worker` (default) — enables hot reload during local development.
     // `oneshot` — fallback mode if hot reload causes issues (e.g. in large repos or with symlinks).
@@ -466,7 +466,7 @@
   },
 
   "analytics": {
-    "enabled": true,
+    "enabled": false, // not used locally
     "port": 54327,
     // Configure one of the supported backends: `postgres`, `bigquery`.
     "backend": "postgres"
