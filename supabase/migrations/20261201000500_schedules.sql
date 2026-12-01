@@ -455,7 +455,11 @@ begin
 end;
 $$;
 
-grant execute on function private.is_schedule_tutor(uuid) to authenticated;
+-- get_remaining_hours dipakai view get_student_course_hours
+grant execute on function
+  private.get_remaining_hours(timestamptz, uuid),
+  private.is_schedule_tutor(uuid)
+to authenticated;
 
 -- ---------------------------------------------------------------------------
 -- Akses
@@ -560,12 +564,41 @@ where private.has_role(array['admin'])
   or student_schedules.student_id = auth.uid()
 group by student_schedules.schedule_id, student_schedules.student_id, users.name;
 
-revoke all on public.courses_for_tutor, public.schedules_for_student, public.schedule_participants
+-- Sisa jam per siswa per kelas, tanpa tarif. Sisa dihitung sama seperti saat jam dipotong
+create view public.get_student_course_hours as
+select
+  student_courses.id as student_course_id,
+  student_courses.course_id,
+  student_courses.student_id,
+  users.name as student_name,
+  coalesce((
+    select sum(student_payments.hours)
+    from public.student_payments
+    where student_payments.student_course_id = student_courses.id
+      and student_payments.status = 'paid'
+  ), 0) as purchased_hours,
+  coalesce((
+    select sum(student_schedules.hours)
+    from public.student_schedules
+    join public.student_payments on student_payments.id = student_schedules.student_payment_id
+    where student_payments.student_course_id = student_courses.id
+  ), 0) as used_hours,
+  private.get_remaining_hours(now(), student_courses.id) as remaining_hours,
+  student_courses.status
+from public.student_courses
+join public.users on users.id = student_courses.student_id
+where private.has_role(array['admin'])
+  or student_courses.student_id = auth.uid()
+  or private.is_course_tutor(student_courses.course_id);
+
+revoke all
+on public.courses_for_tutor, public.schedules_for_student, public.schedule_participants, public.get_student_course_hours
 from anon;
 revoke insert, update, delete, truncate
-on public.courses_for_tutor, public.schedules_for_student, public.schedule_participants
+on public.courses_for_tutor, public.schedules_for_student, public.schedule_participants, public.get_student_course_hours
 from authenticated;
-grant select on public.courses_for_tutor, public.schedules_for_student, public.schedule_participants
+grant select
+on public.courses_for_tutor, public.schedules_for_student, public.schedule_participants, public.get_student_course_hours
 to authenticated;
 
 -- ---------------------------------------------------------------------------
